@@ -1,0 +1,68 @@
+services:
+  mysql:
+    image: mysql:5.7.34
+    container_name: claim-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: claim
+      MYSQL_DATABASE: claim
+      MYSQL_USER: claim
+      MYSQL_PASSWORD: claim
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - ./deploy/mysql/conf:/etc/mysql/conf.d
+      - ./deploy/mysql/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uclaim", "-pclaim"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: claim-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: claim_knowledge
+      POSTGRES_USER: claim
+      POSTGRES_PASSWORD: claim
+    volumes:
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d
+
+  redis:
+    image: redis:7
+    container_name: claim-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./deploy/redis/redis.conf:/usr/local/etc/redis/redis.conf
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: claim-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: claim
+      RABBITMQ_DEFAULT_PASS: claim
+    volumes:
+      - ./deploy/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: claim-ollama
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+      - ./deploy/ollama:/opt/claim-ollama
+
+volumes:
+  ollama:
