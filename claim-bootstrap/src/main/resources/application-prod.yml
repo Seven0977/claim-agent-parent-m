@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: ${CLAIM_MYSQL_URL}
+    username: ${CLAIM_MYSQL_USER}
+    password: ${CLAIM_MYSQL_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: ${CLAIM_REDIS_HOST}
+      port: ${CLAIM_REDIS_PORT:6379}
+  rabbitmq:
+    host: ${CLAIM_RABBIT_HOST}
+    port: ${CLAIM_RABBIT_PORT:5672}
+    username: ${CLAIM_RABBIT_USER}
+    password: ${CLAIM_RABBIT_PASSWORD}
+claim:
+  llm:
+    ollama:
+      base-url: ${CLAIM_OLLAMA_URL:http://127.0.0.1:11434}
